@@ -2,7 +2,7 @@ name: kata_delta_m1_340m
 # M=1 full-SPD KATA with the content-based DELTA rule (flash kernel, no psi / no E^2 state).
 # Same backbone as kata_quadratic_m1_340m but the attention adds a delta erase (k_s.k_t)^2 with
 # a learned per-(token,head) write strength beta=sigmoid(b_proj) -> fixes overwrite/replacement
-# that plain KATA plateaus on. Routed to LinAtt/kata/spd/flash_delta.py flash_delta (scale=1.0,
+# that plain KATA plateaus on. Routed to kata/spd/flash_delta.py flash_delta (scale=1.0,
 # C=64, fp32 Neumann). q,k use l2-norm so (q.k)^2 in [0,1] (well-conditioned erase).
 
 lr_mult:

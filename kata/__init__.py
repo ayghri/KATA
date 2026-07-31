@@ -7,8 +7,6 @@ and
 work out of the box.
 """
 
-from __future__ import annotations
-
 # Lightweight, no-transformers imports always available
 from kata.references.feature_maps import FeatureMap, lorentz, positive, spd_concat
 
@@ -24,6 +22,8 @@ _LAZY = {
 
 
 def __getattr__(name: str):
+    # PEP 562 module-level lazy loader: heavy symbols (transformers/fla.models)
+    # are imported on first attribute access, so kernel-only consumers pay nothing.
     if name in _LAZY:
         from importlib import import_module
 
@@ -45,6 +45,7 @@ def _maybe_register():
     if _REGISTERED:
         return
     _REGISTERED = True
+    # lazy: heavy transformers/kata.modeling imports deferred until first use
     from transformers import AutoConfig, AutoModel, AutoModelForCausalLM
 
     from kata.configuration import KataConfig

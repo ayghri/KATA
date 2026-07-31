@@ -1,3 +1,4 @@
+import torch
 import triton
 import triton.language as tl
 
@@ -6,8 +7,7 @@ from .utils import BWD_CONFIGS, BWD_KEY_M1, BWD_KEY_ME, FWD_CONFIGS, FWD_KEY
 
 # Device-side TMA (Hopper USE_TMA path) needs a scratch allocator registered once.
 def _kata_tma_alloc(size, alignment, stream):
-    import torch as _torch
-    return _torch.empty(size, dtype=_torch.int8, device="cuda")
+    return torch.empty(size, dtype=torch.int8, device="cuda")
 
 
 triton.set_allocator(_kata_tma_alloc)

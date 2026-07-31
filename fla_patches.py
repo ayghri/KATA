@@ -14,7 +14,10 @@ Patches:
   to the same value GatedDeltaNet/DeltaNet use, so save/load roundtrips work.
 """
 
-from __future__ import annotations
+# NOTE: imports inside the patch functions below (transformers, fla.models.*,
+# kata, fla.layers.attn, torch, ...) are intentionally local, not top-level:
+# they must run at apply() time for correct monkeypatch ordering and to avoid
+# circular imports with fla / kata during module load.
 
 _APPLIED = False
 

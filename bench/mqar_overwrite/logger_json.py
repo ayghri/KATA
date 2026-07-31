@@ -10,16 +10,12 @@ Behavior:
 `<results_dir>` resolves to `$ZOOLOGY_RESULTS_DIR` if set, else to
 `<repo-root>/experiments/results/zoology/` (two levels above this file).
 """
-from __future__ import annotations
-
 import json
 import os
 from pathlib import Path
 
-from torch.nn import Module
-
+from zoology.config import TrainConfig
 from zoology.model import LanguageModel
-from zoology.config import LoggerConfig, TrainConfig
 
 
 def _default_results_dir() -> Path:
@@ -58,6 +54,7 @@ class WandbLogger:
         }
 
         if self._use_wandb:
+            # lazy: optional (wandb.mode=disabled)
             import wandb
             self.run = wandb.init(
                 name=config.run_id,
@@ -86,6 +83,7 @@ class WandbLogger:
         self._flush()
 
         if self._use_wandb:
+            # lazy: optional (wandb.mode=disabled)
             import wandb
             wandb.log({"num_parameters": n_params, "state_size": state_size})
             wandb.watch(model)
@@ -112,6 +110,7 @@ class WandbLogger:
                         pass
             self._flush()
         if self._use_wandb:
+            # lazy: optional (wandb.mode=disabled)
             import wandb
             wandb.log(metrics)
 

@@ -79,6 +79,7 @@ def main(cfg: DictConfig) -> None:
         f"{[os.path.basename(p) for p in paths]}"
     )
 
+    # lazy: lm-eval-harness is an optional heavy dependency
     import lm_eval
     from lm_eval.models.huggingface import HFLM
 

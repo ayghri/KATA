@@ -9,6 +9,8 @@ Never forms psi(k) (E^2), the E^2 x d_v state S, or the lifted residual r_i -- o
 scalar (q.k)^2 / (k.k)^2 kernels. Wins when E^2 >> T (i.e. M=1, full SPD).
 """
 
+import math
+
 import torch
 import triton
 import triton.language as tl
@@ -183,8 +185,6 @@ def _flash_U_kernel(
 
 
 def flash_delta_U(q, k, v, beta, M, scale=None, C=64, warps=4):
-    import math
-
     B, T, H, D = q.shape  # TIME-MAJOR (B, T, H, D)
     DV = v.shape[-1]
     E = D // M
@@ -441,8 +441,6 @@ def _dbV_kernel(
 
 
 def _dbV_solve(k, beta, dU, M, s, C):
-    import math
-
     B, T, H, D = k.shape  # TIME-MAJOR (B, T, H, D)
     DV = dU.shape[-1]
     E = D // M
@@ -1114,8 +1112,7 @@ def flash_delta(q, k, v, beta, M, scale=None, C=64, normalize=False, eps=1e-5):
 
 # ===================== TMA A/B copy of the readout (bench only) =====================
 def _tma_alloc(size, alignment, stream):
-    import torch as _t
-    return _t.empty(size, dtype=_t.int8, device="cuda")
+    return torch.empty(size, dtype=torch.int8, device="cuda")
 
 
 triton.set_allocator(_tma_alloc)

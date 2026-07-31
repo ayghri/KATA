@@ -13,6 +13,7 @@ import json
 import math
 import os
 import random
+import re
 import time
 from contextlib import nullcontext
 
@@ -127,8 +128,6 @@ def build_lr_param_groups(model, weight_decay, lr_mult):
     e.g. {"q_proj|k_proj|v_proj|o_proj|a_proj|dt_proj|conv1d": 2.0} -> kata attn at 2x,
     MLP/embeddings stay at base.
     """
-    import re
-
     params = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
     if not lr_mult:
         return [

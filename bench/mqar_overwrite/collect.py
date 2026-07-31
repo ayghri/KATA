@@ -12,7 +12,8 @@ state_bytes (bf16, 2 B/elem), NH=2 heads, d_v=d_head (expand_v=1):
   Mamba2 (headdim h): S in R^{nheads x h x d_state}         -> 2*NH*h*128
   Softmax: growing 2dL KV cache (no fixed state)            -> reported as inf / *
 """
-import sys, json, argparse, math
+import argparse
+import json
 from pathlib import Path
 
 NH, DV_EQ_H, DSTATE, BF16 = 2, True, 128, 2

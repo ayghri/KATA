@@ -1,28 +1,23 @@
-# KATA — Kernelized Attention with SPD feature maps
+# Kernelized Linear Attention Activation
 
-KATA is a **second-order linear-attention** layer whose score is a sum of squared
-query–key inner products, $\phi(q,k)=\sum_{g} (q_g\!\cdot\!k_g)^2$ (concat-SPD) or the
-symmetric-PSD variant. It recalls **by content** — no positional encoding — so it extrapolates
-to sequences far longer than training, and its delta-rule variant (DeltaKATA) supports
-**content-based overwrite/erase** that gated first-order models cannot express. This repo
-contains the production Triton kernels (`kata/`), a Hugging-Face-compatible model + trainer for
-340M-class language modeling, and the synthetic recall benchmarks (MQAR + repeated-key
-overwrite).
+This repository is the accompanying implementation of our KATA [paper 🔗](https://arxiv.org/abs/2607.17419).
 
 - **Kernels**: `kata/parallel_kata_attn.py` (flash forward/backward), `kata/spd/`, `kata/kernels/`
-- **Model**: `kata/layer.py`, `kata/modeling.py` — registers with HF `Auto*` as `model_type="kata"`
-- **Benchmarks**: `bench/mqar_overwrite/` — reproduces the paper's MQAR and overwrite tables
+- **Model**: `kata/layer.py`, `kata/modeling.py` registers with HF `Auto*` as `model_type="kata"`
+- **Benchmarks**: `bench/mqar_overwrite/` reproduces the paper's MQAR and overwrite tables
 
 ---
 
 ## Install
 
-The environment is bootstrapped by a single script (uses [`uv`](https://astral.sh/uv); no
-conda/mamba required). It creates `.venv` with Python 3.11, Torch 2.10 (cu128), `fla==0.5.0`,
-and prebuilt `causal_conv1d` / `mamba_ssm` wheels (for the Mamba2 baseline).
+The environment is bootstrapped by a single script (uses [`uv`](https://astral.sh/uv):
+- Python 3.11
+- Torch 2.10 (cu128)
+- `fla==0.5.0` 
+- prebuilt `causal_conv1d` / `mamba_ssm` wheels (for the Mamba2 baseline).
 
 ```bash
-git clone https://github.com/ayghri/linatt && cd linatt
+git clone https://github.com/ayghri/KATA && cd KATA
 bash scripts/setup.sh            # ~5 min; re-running is safe
 source .venv/bin/activate
 ```
@@ -37,7 +32,7 @@ export WANDB_API_KEY=<your_wandb_key>    # or run with wandb.mode=disabled
 
 ---
 
-## Part A — Train a 340M LLM
+## Part A: Train a 340M LLM
 
 The trainer is a manual-DDP loop (`train_llm.py`), Hydra-driven and launched via `torchrun`
 (`scripts/train.sh` wraps it). Model/data/train configs compose from `configs/` (the default
@@ -98,7 +93,7 @@ and log to the same W&B project.
 
 ---
 
-## Part B — Reproduce the MQAR + overwrite benchmarks
+## Part B: Reproduce the MQAR + overwrite benchmarks
 
 These are controlled, state-matched comparisons on synthetic recall, run inside an
 **unmodified official [Zoology](https://github.com/HazyResearch/zoology)** checkout plus a small
@@ -114,10 +109,10 @@ See `bench/mqar_overwrite/README.md` for the full protocol and the train/test di
 (also documented in `paper/appendix_benchmarks.tex`).
 
 ```bash
-LINATT=$(pwd)                                      # this repo
+KATA=$(pwd)                                      # this repo
 bash bench/mqar_overwrite/setup.sh /path/to/work   # clones + patches official Zoology
 cd /path/to/work/zoology
-export PYTHONPATH=.:$LINATT                         # so `import kata` resolves the kernels
+export PYTHONPATH=.:$KATA                         # so `import kata` resolves the kernels
 export ZOOLOGY_RESULTS_DIR=/path/to/results
 
 # run all methods (or a subset via MATCHED_METHODS=kata_cat_M2,delta_net_h64,...)
@@ -125,8 +120,8 @@ python resilient_launch.py zoology/experiments/matched_mqar.py
 python resilient_launch.py zoology/experiments/matched_overwrite.py
 
 # regenerate the paper tables + figure (point the last arg at your paper/ dir)
-python $LINATT/bench/mqar_overwrite/gen_tables.py $ZOOLOGY_RESULTS_DIR  <paper>/tables
-python $LINATT/bench/mqar_overwrite/plot_state.py $ZOOLOGY_RESULTS_DIR  <paper>/figures
+python $KATA/bench/mqar_overwrite/gen_tables.py $ZOOLOGY_RESULTS_DIR  <paper>/tables
+python $KATA/bench/mqar_overwrite/plot_state.py $ZOOLOGY_RESULTS_DIR  <paper>/figures
 ```
 
 Each method trains best-of-three over LR $\{1,2,8\}{\times}10^{-3}$; `resilient_launch.py` is
@@ -172,9 +167,13 @@ bench/mqar_overwrite/ synthetic recall benchmarks (self-contained, patches Zoolo
 ## Citation
 
 ```bibtex
-@inproceedings{kata2026,
-  title  = {KATA: Kernelized Attention with SPD Feature Maps},
-  author = {...},
-  year   = {2026},
+@misc{kata26,
+  title={Kernelized Linear Attention: Breaking the Capacity Wall with Symmetric Cones}, 
+  author={Ayoub Ghriss and Sourav Chakraborty},
+  year={2026},
+  eprint={2607.17419},
+  archivePrefix={arXiv},
+  primaryClass={cs.LG},
+  url={https://arxiv.org/abs/2607.17419}, 
 }
 ```

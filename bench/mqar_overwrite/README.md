@@ -10,15 +10,15 @@ Everything needed lives here; the harness is **unmodified official Zoology + a s
 
 ## Reproduce
 ```bash
-LINATT=$(git rev-parse --show-toplevel)/repositories/flash-linear-attention/LinAtt   # this repo's LinAtt
+KATA=$(git rev-parse --show-toplevel)   # repo root (the KATA package)
 bash setup.sh /path/to/work                 # clones official Zoology @ pinned commit + patches it
 cd /path/to/work/zoology
-export PYTHONPATH=.:$LINATT                  # so `import kata` resolves the production kernels
+export PYTHONPATH=.:$KATA                  # so `import kata` resolves the production kernels
 export ZOOLOGY_RESULTS_DIR=/path/to/results
 python zoology/launch.py zoology/experiments/matched_mqar.py        # 30 runs
 python zoology/launch.py zoology/experiments/matched_overwrite.py   # 30 runs
-python $LINATT/bench/mqar_overwrite/collect.py $ZOOLOGY_RESULTS_DIR/matched_mqar
-python $LINATT/bench/mqar_overwrite/collect.py $ZOOLOGY_RESULTS_DIR/matched_overwrite
+python $KATA/bench/mqar_overwrite/collect.py $ZOOLOGY_RESULTS_DIR/matched_mqar
+python $KATA/bench/mqar_overwrite/collect.py $ZOOLOGY_RESULTS_DIR/matched_overwrite
 ```
 
 ## What the patch does (all in `setup.sh`)

@@ -7,8 +7,6 @@ that the attention block instantiates KataAttention instead of LinearAttention,
 which feeds psi(q), psi(k) (the KATA feature map) into the FLA chunk kernel.
 """
 
-from __future__ import annotations
-
 from typing import TYPE_CHECKING
 
 import torch.nn as nn

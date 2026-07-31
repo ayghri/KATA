@@ -21,6 +21,7 @@ Evaluates only the LATEST checkpoint, writing each task's result to disk as it f
 """
 
 import glob
+import math
 import os
 
 import fla  # noqa: F401  -- registers fla model_types
@@ -41,7 +42,6 @@ def _apply_yarn(model, scale, orig_max_pos, beta_fast=32, beta_slow=1):
     """YaRN context extension: rewrite each RoPE inv_freq (NTK-by-parts) so a model trained at
     orig_max_pos can process scale*orig_max_pos tokens. High-freq dims extrapolate (kept), low-freq
     dims interpolate (inv_freq/scale), smooth ramp between. (KATA-SPD, not softmax -> no mscale.)"""
-    import math
 
     def yarn_inv_freq(dim, base):
         d2 = -(dim // -2)
@@ -121,6 +121,7 @@ def main(cfg: DictConfig) -> None:
         raise SystemExit(f"no step_*.pt in {output_dir}")
     path = paths[0]
 
+    # lazy: lm-eval-harness is an optional heavy dependency
     import lm_eval
     from lm_eval.models.huggingface import HFLM
     from lm_eval.tasks import TaskManager

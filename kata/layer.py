@@ -34,6 +34,7 @@ from kata.spd.chunk_state_v2 import flash_delta_state
 from kata.spd.flash_delta import flash_delta
 
 if TYPE_CHECKING:
+    # local import: avoids circular import with fla.models
     from fla.models.utils import Cache
 
 

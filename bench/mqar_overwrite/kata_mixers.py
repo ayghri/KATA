@@ -1,11 +1,11 @@
 """Self-contained KATA sequence mixers for the Zoology harness.
 
 Drop this file into a Zoology clone as ``zoology/mixers/kata_matched.py``. It wraps the
-production KATA kernels shipped in this repo (the ``kata`` package on LinAtt), so the
-benchmark reproduces from LinAtt + an unmodified official Zoology (see setup.sh).
+production KATA kernels shipped in this repo (the ``kata`` package), so the
+benchmark reproduces from this repo + an unmodified official Zoology (see setup.sh).
 
-Requires the LinAtt ``kata`` package importable, i.e. PYTHONPATH must include
-``<repo>/repositories/flash-linear-attention/LinAtt``. All three mixers take Zoology's
+Requires the ``kata`` package importable, i.e. PYTHONPATH must include
+the repo root. All three mixers take Zoology's
 ``(d_model, num_heads, ...)`` signature and add ``state_size(...)`` for LanguageModel.
 
 Mixers (all at head_dim = d_model/num_heads):
@@ -13,20 +13,22 @@ Mixers (all at head_dim = d_model/num_heads):
   DeltaKataMixer      -- O(T) full-SPD delta-rule via the flash kernel (content erase, no decay).
   KataDeltaMixer      -- O(T) SPD-feature delta-rule via fla chunk_gated_delta_rule; use_decay -> gated.
 """
-from __future__ import annotations
 import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
-# Production KATA quadratic kernels (the `kata` package must be importable from LinAtt).
-from kata.parallel_kata_attn import (
-    parallel_kata_attn,
-    parallel_kata_attn_sum,
-    parallel_kata_attn_decay,
-)
+from einops import rearrange
+from fla.modules import RotaryEmbedding
 from fla.modules.l2norm import l2norm
 from fla.ops.gated_delta_rule import chunk_gated_delta_rule
+
+# Production KATA quadratic kernels (the `kata` package must be importable from the repo root).
+from kata.parallel_kata_attn import (
+    parallel_kata_attn,
+    parallel_kata_attn_decay,
+    parallel_kata_attn_sum,
+)
 
 
 @torch.compile
@@ -94,7 +96,6 @@ class KataQuadraticMixer(nn.Module):
         self.qk_norm, self.norm_q, self.norm_k = qk_norm, norm_q, norm_k
         self.use_decay, self.use_rope, self.layer_idx = use_decay, use_rope, layer_idx
         if use_rope:
-            from fla.modules import RotaryEmbedding
             self.rotary = RotaryEmbedding(dim=self.dh, base=rope_theta, interleaved=True)
         self._score_kind_is_sum = (score_kind == "sum")
         self._scale = 1.0 / math.sqrt(self.dh // num_groups)
@@ -322,8 +323,6 @@ class MHARoPE(nn.Module):
     def __init__(self, d_model: int, num_heads: int = 1, bias: bool = True, dropout: float = 0.0,
                  rope_theta: float = 10000.0, layer_idx: int = None, **kwargs):
         super().__init__()
-        from einops import rearrange
-        from fla.modules import RotaryEmbedding
         self._rearrange = rearrange
         self.d_model = d_model; self.num_heads = num_heads; self.layer_idx = layer_idx
         assert d_model % num_heads == 0, "d_model must be divisible by num_heads"

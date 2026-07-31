@@ -3,7 +3,9 @@ results land -- rows appear as methods complete, sorted by bf16 SSM-equivalent s
 
   python gen_tables.py <results_root> <paper_tables_dir>
 """
-import sys, json, glob, os
+import glob
+import json
+import sys
 
 NH, DSTATE, KATA_DMODEL = 2, 128, 128
 BF16 = 1  # report state as #dimensions (elements), precision-agnostic (float type is impl choice)
